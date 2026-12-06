@@ -27,7 +27,7 @@ const App = () => {
       console.log(res.data);
     } catch (err) {
       console.log(err.message);
-      setError("failed to fetch todos. Please try again later.");
+      setError("Failed to fetch todos. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -35,42 +35,57 @@ const App = () => {
 
   const saveEdit = async (id) => {
     try {
+      setError(null);
+
       await axios.put(`http://localhost:5000/todos/${id}`, {
         description: editedText,
       });
       setEditingTodo(null);
       setEditedText("");
-      getTodos();
+      setTodos(
+        todos.map((todo) =>
+          todo.todo_id === id
+            ? { ...todo, description: editedText, completed: false }
+            : todo,
+        ),
+      );
     } catch (err) {
       console.log(err.message);
+      setError("Failed to update todo. Please try again later.");
     }
   };
 
   const onSubmitForm = async (e) => {
     e.preventDefault();
+    if (!description.trim()) return;
     try {
-      await axios.post("http://localhost:5000/todos", {
+      setError(null);
+      const res = await axios.post("http://localhost:5000/todos", {
         description,
         completed: false,
       });
+      setTodos([...todos, res.data]);
       setDescription("");
-      getTodos();
     } catch (err) {
       console.log(err.message);
+      setError("Failed to add todo. Please try again later.");
     }
   };
 
   const deleteTodo = async (id) => {
     try {
+      setError(null);
       await axios.delete(`http://localhost:5000/todos/${id}`);
       setTodos(todos.filter((todo) => todo.todo_id !== id));
     } catch (err) {
       console.log(err.message);
+      setError("Failed to delete todo. Please try again later.");
     }
   };
 
   const toggleCompleted = async (id) => {
     try {
+      setError(null);
       const todo = todos.find((todo) => todo.todo_id === id);
       await axios.put(`http://localhost:5000/todos/${id}`, {
         description: todo.description,
@@ -83,6 +98,7 @@ const App = () => {
       );
     } catch (err) {
       console.log(err.message);
+      setError("Failed to update todo. Please try again later.");
     }
   };
 
